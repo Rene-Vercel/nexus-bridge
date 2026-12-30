@@ -1,0 +1,57 @@
+﻿<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>N.E.X.U.S. — Remote Link</title>
+<link rel="icon" href="/Logo.png" />
+<link rel="apple-touch-icon" href="/Logo.png" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+  body { background: #060a13; color: #e2e8f0; height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; overflow: hidden; }
+  .orb { width: 110px; height: 110px; border-radius: 50%; display: grid; place-items: center; background: #0a1224; border: 2px solid #38bdf8; box-shadow: 0 0 30px rgba(56, 189, 248, 0.35); animation: pulse 2.4s infinite ease-in-out; margin-bottom: 24px; }
+  .orb img { width: 76px; height: 76px; object-fit: contain; }
+  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+  h1 { font-size: 26px; letter-spacing: 3px; color: #38bdf8; margin-bottom: 10px; }
+  p { font-size: 16px; color: #94a3b8; max-width: 340px; line-height: 1.5; }
+  .badge { margin-top: 22px; padding: 7px 16px; border-radius: 999px; background: #0f192e; border: 1px solid #1e3154; font-size: 12px; color: #64748b; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: none; display: none; z-index: 10; }
+</style>
+</head>
+<body>
+  <div id="standby">
+    <div class="orb"><img src="/Logo.png" alt="NEXUS" /></div>
+    <h1>N.E.X.U.S.</h1>
+    <p>Bitte öffnen Sie das Programm auf dem Laptop</p>
+    <div class="badge">Warte auf Signal vom Core ...</div>
+  </div>
+  <iframe id="nexus-frame" allow="microphone; camera; clipboard-write"></iframe>
+<script>
+  let currentUrl = "";
+  const frame = document.getElementById("nexus-frame");
+  const standby = document.getElementById("standby");
+  async function checkBeacon() {
+    try {
+      const r = await fetch("/api/beacon", { cache: "no-store" });
+      const d = await r.json();
+      if (d.online && d.url) {
+        if (currentUrl !== d.url) {
+          currentUrl = d.url;
+          frame.src = d.url + (d.url.includes("?") ? "&" : "?") + "mobile=1";
+        }
+        standby.style.display = "none";
+        frame.style.display = "block";
+      } else {
+        if (currentUrl !== "") { currentUrl = ""; frame.src = "about:blank"; }
+        frame.style.display = "none";
+        standby.style.display = "flex";
+        standby.style.flexDirection = "column";
+        standby.style.alignItems = "center";
+      }
+    } catch (e) {}
+  }
+  checkBeacon();
+  setInterval(checkBeacon, 2500);
+</script>
+</body>
+</html>
